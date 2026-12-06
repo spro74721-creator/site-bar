@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Для тебе</title>
+  <style>
+    :root {
+      --bg-top: #090C12;
+      --bg-mid: #0E0B19;
+      --bg-bottom: #140A20;
+
+      --panel: rgba(255, 255, 255, 0.026);
+      --panel-hover: rgba(255, 255, 255, 0.055);
+      --panel-active: rgba(215, 198, 235, 0.14);
+
+      --line: rgba(255, 255, 255, 0.085);
+      --line-strong: rgba(215, 198, 235, 0.48);
+
+      --text-main: #F1F1F6;
+      --text-soft: #B5B7C5;
+      --text-dim: #73768A;
+
+      --accent: #D7C6EB;
+      --err: #E09A9A;
+
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: dark;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: var(--sans);
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(112, 82, 165, 0.09), transparent 55%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        max(24px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(34px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+      margin: auto 0;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* ================= ВХІД (МІНІ-КВЕСТ) ================= */
+    .lock {
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .lock.is-leaving {
+      opacity: 0;
+      transform: translateY(-12px);
+      pointer-events: none;
+    }
+
+    .lock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stage-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stage-dot {
+      width: 18px;
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background-color 0.35s ease, width 0.35s var(--ease);
+    }
+
+    .stage-dot.is-current {
+      background: var(--accent);
+      width: 26px;
+    }
+
+    .stage-dot.is-done {
+      background: rgba(215, 198, 235, 0.55);
+    }
+
+    .lock-title {
+      font-size: clamp(1.38rem, 5.2vw, 1.65rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      margin-bottom: 6px;
+    }
+
+    .lock-desc {
+      font-size: 0.94rem;
+      color: var(--text-soft);
+      margin-bottom: 22px;
+      min-height: 46px;
+    }
+
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pad-btn {
+      appearance: none;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      height: 102px;
+      padding: 15px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        transform 0.15s var(--ease),
+        box-shadow 0.2s ease;
+    }
+
+    .pad-btn:disabled {
+      cursor: default;
+    }
+
+    .pad-btn:active:not(:disabled) {
+      transform: scale(0.965);
+    }
+
+    .pad-btn:focus-visible {
+      outline: 1.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .pad-btn.is-flash {
+      background: var(--panel-active);
+      border-color: var(--line-strong);
+      box-shadow: 0 0 24px rgba(215, 198, 235, 0.16);
+      transform: scale(0.985);
+    }
+
+    .pad-btn.is-error {
+      border-color: rgba(224, 154, 154, 0.55);
+      background: rgba(224, 154, 154, 0.08);
+    }
+
+    .pad-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pad-num {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      transition: color 0.18s ease;
+    }
+
+    .pad-btn.is-flash .pad-num {
+      color: var(--text-main);
+    }
+
+    .pad-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      transition: background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .pad-btn.is-flash .pad-led {
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(215, 198, 235, 0.75);
+    }
+
+    .pad-btn.is-error .pad-led {
+      background: var(--err);
+    }
+
+    .pad-line {
+      width: 24px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      transition: width 0.2s var(--ease), background-color 0.2s ease;
+    }
+
+    .pad-btn.is-flash .pad-line {
+      width: 42px;
+      background: var(--accent);
+    }
+
+    .lock-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .action-btn {
+      appearance: none;
+      font: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      width: 100%;
+      height: 52px;
+      border-radius: 13px;
+      border: 1px solid rgba(215, 198, 235, 0.28);
+      background: rgba(215, 198, 235, 0.09);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-weight: 500;
+      transition: background-color 0.2s ease, transform 0.15s var(--ease), opacity 0.35s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(215, 198, 235, 0.14);
+    }
+
+    .action-btn:active {
+      transform: scale(0.985);
+    }
+
+    .action-btn:focus-visible {
+      outline: 1.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .hold-wrap {
+      margin-top: 6px;
+      animation: fadeUp 0.45s var(--ease) both;
+    }
+
+    .hold-btn {
+      position: relative;
+      overflow: hidden;
+      appearance: none;
+      font: inherit;
+      cursor: pointer;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+      width: 100%;
+      height: 60px;
+      border-radius: 14px;
+      border: 1px solid var(--line-strong);
+      background: var(--panel);
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s var(--ease), border-color 0.2s ease;
+    }
+
+    .hold-btn.is-holding {
+      transform: scale(0.985);
+    }
+
+    .hold-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(215, 198, 235, 0.18), rgba(227, 199, 208, 0.28));
+      pointer-events: none;
+    }
+
+    .hold-label {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hold-pct {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    .lock-hint {
+      min-height: 24px;
+      font-size: 0.88rem;
+      color: var(--text-dim);
+      transition: color 0.25s ease;
+    }
+
+    .lock-hint.is-accent {
+      color: var(--text-soft);
+    }
+
+    .lock-hint.is-error {
+      color: var(--err);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-5px); }
+      45% { transform: translateX(5px); }
+      68% { transform: translateX(-3px); }
+      85% { transform: translateX(3px); }
+    }
+
+    .pad-grid.is-shaking {
+      animation: shake 0.36s ease;
+    }
+
+    /* ================= ОСНОВНА ЛИСТІВКА ================= */
+    .content {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+
+    .content.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .note-block {
+      margin-bottom: 24px;
+    }
+
+    .note-title {
+      font-size: clamp(1.38rem, 5.2vw, 1.62rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+    }
+
+    .note-text {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.98rem;
+      color: var(--text-soft);
+    }
+
+    .note-text p {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.55s var(--ease), transform 0.55s var(--ease);
+    }
+
+    .content.is-visible .note-text p {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .content.is-visible .note-text p:nth-child(1) { transition-delay: 0.1s; }
+    .content.is-visible .note-text p:nth-child(2) { transition-delay: 0.22s; }
+    .content.is-visible .note-text p:nth-child(3) { transition-delay: 0.34s; }
+
+    /* Кнопка відкриття фото */
+    .reveal-wrap {
+      margin-top: 22px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.55s var(--ease) 0.46s, transform 0.55s var(--ease) 0.46s;
+    }
+
+    .content.is-visible .reveal-wrap {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-wrap.is-leaving {
+      opacity: 0 !important;
+      transform: translateY(-6px) !important;
+      transition: opacity 0.28s ease, transform 0.28s ease !important;
+      pointer-events: none;
+    }
+
+    /* Фото з'являється після натискання */
+    .photo-block {
+      margin-top: 22px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.65s var(--ease), transform 0.65s var(--ease);
+    }
+
+    .photo-block.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .photo-frame {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.02);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 68vh;
+      object-fit: cover;
+      object-position: center;
+    }
+
+    .photo-fallback {
+      padding: 36px 20px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .photo-caption {
+      margin-top: 12px;
+      font-size: 0.93rem;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 390px) {
+      .pad-btn {
+        height: 92px;
+        padding: 13px 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        transition-delay: 0ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <!-- ЕКРАН 1: ВХІД У 3 ЕТАПИ -->
+    <section class="lock" id="lockScreen" aria-labelledby="lockTitle">
+      <div class="lock-top">
+        <span id="stageLabel"></span>
+        <div class="stage-dots" id="stageDots" aria-hidden="true">
+          <span class="stage-dot is-current"></span>
+          <span class="stage-dot"></span>
+          <span class="stage-dot"></span>
+        </div>
+      </div>
+
+      <h1 class="lock-title" id="lockTitle"></h1>
+      <p class="lock-desc" id="lockDesc"></p>
+
+      <div class="pad-grid" id="padGrid"></div>
+
+      <div class="hold-wrap is-hidden" id="holdWrap">
+        <button type="button" class="hold-btn" id="holdBtn" oncontextmenu="return false;">
+          <span class="hold-fill" id="holdFill"></span>
+          <span class="hold-label">
+            <span id="holdLabelText"></span>
+            <span class="hold-pct" id="holdPct">0%</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="lock-controls">
+        <button type="button" class="action-btn" id="startBtn"></button>
+        <p class="lock-hint" id="lockHint" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ЕКРАН 2: ОСНОВНИЙ БЛОК ТА ПРИХОВАНЕ ФОТО -->
+    <section class="content is-hidden" id="mainContent" aria-labelledby="noteTitle">
+      <article class="note-block">
+        <h2 class="note-title" id="noteTitle"></h2>
+        <div class="note-text" id="noteText"></div>
+      </article>
+
+      <div class="reveal-wrap" id="revealWrap">
+        <button type="button" class="action-btn" id="revealBtn"></button>
+      </div>
+
+      <figure class="photo-block is-hidden" id="photoBlock">
+        <div class="photo-frame" id="photoFrame">
+          <img id="sharedPhoto" alt="" />
+        </div>
+        <figcaption class="photo-caption" id="photoCaption"></figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       УСІ ТЕКСТИ ТА ФОТО — РЕДАГУЙТЕ ЛИШЕ ЦЕЙ БЛОК
+       ========================================================================== */
+    const CONFIG = {
+      pageTitle: "Для тебе",
+
+      // Поклади файл photo.jpg поруч із HTML або встав сюди рядок data:image/jpeg;base64,...
+      photoSrc: "photo.jpg",
+      photoAlt: "Наше спільне фото",
+      photoMissingText: "Поклади файл photo.jpg в одну папку з цим HTML-файлом (або встав Base64 у CONFIG.photoSrc).",
+
+      lock: {
+        pads: ["01", "02", "03", "04"],
+        stageLabels: ["етап 1 / 3", "етап 2 / 3", "етап 3 / 3"],
+
+        introTitle: "Спочатку невелика перевірка",
+        introDesc: "Зараз блоки засвітяться по черзі. Запам'ятай порядок і повтори.",
+        startButton: "Почати",
+        hintIdle: "Натисни кнопку вище, коли будеш готова.",
+
+        watchingRound1: "Дивись уважно...",
+        repeatRound1: "Твоя черга (3 кроки).",
+
+        round1DoneTitle: "Непогано, розігрілись",
+        round1DoneDesc: "Тепер трохи швидше. Тут уже 4 кроки.",
+        watchingRound2: "Запам'ятовуй...",
+        repeatRound2: "Повторюй (4 кроки).",
+
+        wrongHint: "Трохи не туди. Зараз покажу ще раз.",
+
+        finalStageTitle: "Майже відкрито",
+        finalStageDesc: "Останній момент: затисни кнопку нижче і не відпускай до кінця.",
+        holdIdle: "Утримуй, щоб відкрити",
+        holdActive: "Ще трохи...",
+        holdEarly: "Не відпускай так рано, потримай до 100%.",
+        holdDone: "Відкрито"
+      },
+
+      note: {
+        title: "Кілька слів",
+        paragraphs: [
+          "Знаю, ми знайомі всього нічого, і нікуди поки що не поспішаємо.",
+          "Але за цей тиждень ти вже встигла мені сподобатись, як ми сиділи в бесідці, чи у Влада, чи просто гуляли. Я не думав, що мій переїзд у Якушинці так обернеться, але я цьому дуже радий.",
+          "До речі, знизу є кнопка, коли натиснеш її, дещо з'явиться)"
+        ]
+      },
+
+      revealButton: "Натисни сюди",
+      photoCaption: "Хах, на жаль, це поки що єдине наше фото, але все одно хотілось його сюди добавити)"
+    };
+
+    /* ==========================================================================
+       ЛОГІКА ІНТЕРФЕЙСУ
+       ========================================================================== */
+    (function () {
+      document.title = CONFIG.pageTitle;
+
+      const lockScreen = document.getElementById("lockScreen");
+      const mainContent = document.getElementById("mainContent");
+
+      const stageLabel = document.getElementById("stageLabel");
+      const stageDots = Array.from(document.querySelectorAll("#stageDots .stage-dot"));
+      const lockTitle = document.getElementById("lockTitle");
+      const lockDesc = document.getElementById("lockDesc");
+      const padGrid = document.getElementById("padGrid");
+      const startBtn = document.getElementById("startBtn");
+      const lockHint = document.getElementById("lockHint");
+
+      const holdWrap = document.getElementById("holdWrap");
+      const holdBtn = document.getElementById("holdBtn");
+      const holdFill = document.getElementById("holdFill");
+      const holdLabelText = document.getElementById("holdLabelText");
+      const holdPct = document.getElementById("holdPct");
+
+      const noteTitle = document.getElementById("noteTitle");
+      const noteText = document.getElementById("noteText");
+      const revealWrap = document.getElementById("revealWrap");
+      const revealBtn = document.getElementById("revealBtn");
+      const photoBlock = document.getElementById("photoBlock");
+      const photoFrame = document.getElementById("photoFrame");
+      const sharedPhoto = document.getElementById("sharedPhoto");
+      const photoCaption = document.getElementById("photoCaption");
+
+      stageLabel.textContent = CONFIG.lock.stageLabels[0];
+      lockTitle.textContent = CONFIG.lock.introTitle;
+      lockDesc.textContent = CONFIG.lock.introDesc;
+      startBtn.textContent = CONFIG.lock.startButton;
+      lockHint.textContent = CONFIG.lock.hintIdle;
+      holdLabelText.textContent = CONFIG.lock.holdIdle;
+
+      noteTitle.textContent = CONFIG.note.title;
+      CONFIG.note.paragraphs.forEach((text) => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        noteText.appendChild(p);
+      });
+
+      revealBtn.textContent = CONFIG.revealButton;
+
+      sharedPhoto.src = CONFIG.photoSrc;
+      sharedPhoto.alt = CONFIG.photoAlt;
+      sharedPhoto.addEventListener("error", () => {
+        photoFrame.innerHTML = `<div class="photo-fallback">${CONFIG.photoMissingText}</div>`;
+      });
+
+      photoCaption.textContent = CONFIG.photoCaption;
+
+      const padButtons = CONFIG.lock.pads.map((num, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pad-btn";
+        btn.disabled = true;
+        btn.setAttribute("aria-label", `Блок ${num}`);
+        btn.innerHTML = `
+          <div class="pad-head">
+            <span class="pad-num">${num}</span>
+            <span class="pad-led" aria-hidden="true"></span>
+          </div>
+          <span class="pad-line" aria-hidden="true"></span>
+        `;
+        btn.addEventListener("click", () => handlePadTap(idx));
+        padGrid.appendChild(btn);
+        return btn;
+      });
+
+      let round = 1;
+      let sequence = [];
+      let userIndex = 0;
+      let canTap = false;
+
+      function buzz(ms) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(ms); } catch (_) {}
+        }
+      }
+
+      function wait(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function makeSequence(length) {
+        const arr = [];
+        let prev = -1;
+        for (let i = 0; i < length; i++) {
+          let next;
+          do {
+            next = Math.floor(Math.random() * 4);
+          } while (next === prev);
+          arr.push(next);
+          prev = next;
+        }
+        return arr;
+      }
+
+      function setPadsDisabled(disabled) {
+        padButtons.forEach((btn) => {
+          btn.disabled = disabled;
+        });
+      }
+
+      function setHint(text, mode = "") {
+        lockHint.textContent = text;
+        lockHint.className = "lock-hint" + (mode ? ` is-${mode}` : "");
+      }
+
+      function updateStageUI(stageIdx) {
+        stageLabel.textContent = CONFIG.lock.stageLabels[stageIdx];
+        stageDots.forEach((dot, i) => {
+          dot.classList.remove("is-current", "is-done");
+          if (i < stageIdx) dot.classList.add("is-done");
+          if (i === stageIdx) dot.classList.add("is-current");
+        });
+      }
+
+      async function flashPad(idx, duration) {
+        const btn = padButtons[idx];
+        btn.classList.add("is-flash");
+        await wait(duration);
+        btn.classList.remove("is-flash");
+      }
+
+      async function playSequence() {
+        canTap = false;
+        setPadsDisabled(true);
+        userIndex = 0;
+
+        const onTime = round === 1 ? 420 : 320;
+        const gapTime = round === 1 ? 190 : 150;
+
+        setHint(round === 1 ? CONFIG.lock.watchingRound1 : CONFIG.lock.watchingRound2, "accent");
+        await wait(450);
+
+        for (let i = 0; i < sequence.length; i++) {
+          await flashPad(sequence[i], onTime);
+          if (i < sequence.length - 1) {
+            await wait(gapTime);
+          }
+        }
+
+        canTap = true;
+        setPadsDisabled(false);
+        setHint(round === 1 ? CONFIG.lock.repeatRound1 : CONFIG.lock.repeatRound2, "accent");
+      }
+
+      async function handlePadTap(idx) {
+        if (!canTap) return;
+        buzz(10);
+
+        if (idx === sequence[userIndex]) {
+          flashPad(idx, 200);
+          userIndex += 1;
+
+          if (userIndex >= sequence.length) {
+            canTap = false;
+            setPadsDisabled(true);
+            await wait(320);
+
+            if (round === 1) {
+              round = 2;
+              updateStageUI(1);
+              lockTitle.textContent = CONFIG.lock.round1DoneTitle;
+              lockDesc.textContent = CONFIG.lock.round1DoneDesc;
+              sequence = makeSequence(4);
+              await wait(350);
+              playSequence();
+            } else {
+              round = 3;
+              enterHoldStage();
+            }
+          }
+        } else {
+          canTap = false;
+          setPadsDisabled(true);
+          buzz([20, 40, 20]);
+
+          padButtons[idx].classList.add("is-error");
+          padGrid.classList.add("is-shaking");
+          setHint(CONFIG.lock.wrongHint, "error");
+
+          await wait(460);
+          padButtons[idx].classList.remove("is-error");
+          padGrid.classList.remove("is-shaking");
+
+          await wait(380);
+          playSequence();
+        }
+      }
+
+      startBtn.addEventListener("click", () => {
+        startBtn.classList.add("is-hidden");
+        sequence = makeSequence(3);
+        playSequence();
+      });
+
+      let holding = false;
+      let holdStart = 0;
+      let holdFrame = null;
+      let holdCompleted = false;
+      const HOLD_DURATION = 1550;
+
+      function enterHoldStage() {
+        updateStageUI(2);
+        lockTitle.textContent = CONFIG.lock.finalStageTitle;
+        lockDesc.textContent = CONFIG.lock.finalStageDesc;
+        padGrid.classList.add("is-hidden");
+        holdWrap.classList.remove("is-hidden");
+        setHint("", "");
+      }
+
+      function renderHoldProgress(ratio) {
+        const clamped = Math.min(1, Math.max(0, ratio));
+        const pct = Math.round(clamped * 100);
+        holdFill.style.width = `${pct}%`;
+        holdPct.textContent = `${pct}%`;
+      }
+
+      function startHold(e) {
+        if (holdCompleted || holding) return;
+        if (e && e.type === "keydown" && e.key !== " " && e.key !== "Enter") return;
+        if (e) e.preventDefault();
+
+        holding = true;
+        holdBtn.classList.add("is-holding");
+        holdLabelText.textContent = CONFIG.lock.holdActive;
+        setHint("", "");
+        buzz(12);
+
+        const currentPct = parseFloat(holdFill.style.width || "0") / 100;
+        holdStart = performance.now() - currentPct * HOLD_DURATION;
+
+        function tick(now) {
+          if (!holding || holdCompleted) return;
+          const progress = (now - holdStart) / HOLD_DURATION;
+          renderHoldProgress(progress);
+
+          if (progress >= 1) {
+            completeHold();
+            return;
+          }
+          holdFrame = requestAnimationFrame(tick);
+        }
+
+        holdFrame = requestAnimationFrame(tick);
+      }
+
+      function stopHold() {
+        if (!holding || holdCompleted) return;
+        holding = false;
+        holdBtn.classList.remove("is-holding");
+        cancelAnimationFrame(holdFrame);
+
+        const currentPct = parseFloat(holdFill.style.width || "0");
+        if (currentPct > 8 && currentPct < 100) {
+          setHint(CONFIG.lock.holdEarly, "accent");
+        }
+
+        holdLabelText.textContent = CONFIG.lock.holdIdle;
+
+        function drain() {
+          if (holding || holdCompleted) return;
+          const nowPct = parseFloat(holdFill.style.width || "0") / 100;
+          if (nowPct <= 0.01) {
+            renderHoldProgress(0);
+            return;
+          }
+          renderHoldProgress(nowPct - 0.06);
+          requestAnimationFrame(drain);
+        }
+        requestAnimationFrame(drain);
+      }
+
+      function completeHold() {
+        holdCompleted = true;
+        holding = false;
+        cancelAnimationFrame(holdFrame);
+        renderHoldProgress(1);
+        holdBtn.classList.remove("is-holding");
+        holdLabelText.textContent = CONFIG.lock.holdDone;
+        stageDots[2].classList.remove("is-current");
+        stageDots[2].classList.add("is-done");
+        buzz(28);
+
+        setTimeout(() => {
+          lockScreen.classList.add("is-leaving");
+          setTimeout(() => {
+            lockScreen.classList.add("is-hidden");
+            mainContent.classList.remove("is-hidden");
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => {
+                mainContent.classList.add("is-visible");
+              });
+            });
+          }, 480);
+        }, 280);
+      }
+
+      holdBtn.addEventListener("pointerdown", startHold);
+      window.addEventListener("pointerup", stopHold);
+      window.addEventListener("pointercancel", stopHold);
+      holdBtn.addEventListener("pointerleave", stopHold);
+      holdBtn.addEventListener("keydown", startHold);
+      holdBtn.addEventListener("keyup", (e) => {
+        if (e.key === " " || e.key === "Enter") stopHold();
+      });
+
+      /* Поява фото по натисканню на кнопку */
+      revealBtn.addEventListener("click", () => {
+        buzz(14);
+        revealWrap.classList.add("is-leaving");
+
+        setTimeout(() => {
+          revealWrap.classList.add("is-hidden");
+          photoBlock.classList.remove("is-hidden");
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              photoBlock.classList.add("is-revealed");
+              setTimeout(() => {
+                photoBlock.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              }, 160);
+            });
+          });
+        }, 240);
+      });
+    })();
+  </script>
+</body>
+</html>
